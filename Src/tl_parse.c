@@ -401,7 +401,7 @@ tl_parse(void)
 		dump(n);
 		printf("\n");
 	}
-	if (tl_Getchar() != -1)
+	if (tl_Getchar() != -1 || tl_yychar != ';')
 	{	tl_yyerror("syntax error");
 		tl_errs++;
 		return;
