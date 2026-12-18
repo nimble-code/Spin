@@ -18,6 +18,39 @@ extern const char *R13_[], *R14_[], *R15_[];
 
 static void	check_proc(Lextok *, int);
 
+static int
+refs_sym(Lextok *e, Symbol *s)
+{	/* does expression e refer to symbol s? */
+	if (!e) return 0;
+	if (e->sym == s) return 1;
+	return (refs_sym(e->lft, s) || refs_sym(e->rgt, s));
+}
+
+static int
+refs_rcv(Lextok *e, Lextok *args)
+{	/* does e refer to a variable that the receive with arguments args sets? */
+	Lextok *w;
+
+	for (w = args; w; w = w->rgt)
+		if (w->lft->ntyp != CONST
+		&&  w->lft->ntyp != EVAL
+		&&  w->lft->sym
+		&&  strcmp(w->lft->sym->name, "_") != 0
+		&&  refs_sym(e, w->lft->sym))
+			return 1;
+	return 0;
+}
+
+static void
+unrecv_fld(Lextok *now, int i, Lextok *e, int strt, int m)
+{
+	fprintf(fd_tb, "unrecv");
+	putname(fd_tb, "(", now->lft, m, ", XX-1, ");
+	fprintf(fd_tb, "%d, ", i);
+	undostmnt(e, m);
+	fprintf(fd_tb, ", %d);\n\t\t", strt);
+}
+
 void
 undostmnt(Lextok *now, int m)
 {	Lextok *v;
@@ -93,6 +126,14 @@ undostmnt(Lextok *now, int m)
 			{	switch(v->lft->ntyp) {
 				case CONST:
 				case EVAL:
+					if (v->lft->ntyp == EVAL
+					&&  v->lft->lft->ntyp == ',')
+					{	Lextok *fix;	/* struct: one field per member */
+						for (fix = v->lft->lft; fix && fix->ntyp == ','; fix = fix->rgt, i++)
+							unrecv_fld(now, i, fix->lft, (i==0)?1:0, m);
+						i--;	/* the loop increment adds the last one */
+						break;
+					}
 					fprintf(fd_tb, "unrecv");
 					putname(fd_tb, "(", now->lft, m, ", XX-1, ");
 					fprintf(fd_tb, "%d, ", i);
@@ -147,6 +188,23 @@ undostmnt(Lextok *now, int m)
 						jj++;
 					break;
 			}	}
+			/* eval fields that use a variable set by this receive:
+			 * put them back again, now that the variables are restored */
+			if (now->val < 2)
+			for (v = now->rgt, i = 0; v; v = v->rgt, i++)
+			{	if (v->lft->ntyp != EVAL)
+					continue;
+				if (v->lft->lft->ntyp == ',')
+				{	Lextok *fix;
+					for (fix = v->lft->lft; fix && fix->ntyp == ','; fix = fix->rgt, i++)
+						if (refs_rcv(fix->lft, now->rgt)
+						&& !any_oper(fix->lft, RUN))
+							unrecv_fld(now, i, fix->lft, 0, m);
+					i--;
+				} else if (refs_rcv(v->lft->lft, now->rgt)
+				       && !any_oper(v->lft->lft, RUN))
+					unrecv_fld(now, i, v->lft->lft, 0, m);
+			}
 			multi_oval -= ii;
 		}
 		break;
