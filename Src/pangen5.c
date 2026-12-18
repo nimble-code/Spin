@@ -616,7 +616,7 @@ ana_stmnt(FSM_trans *t, Lextok *now, int usage)
 		break;
 
 	case SET_P:
-		ana_stmnt(t, now->lft, RVAL); /* ',' */
+		ana_stmnt(t, now->lft->lft, RVAL); /* first argument */
 		ana_stmnt(t, now->lft->rgt, RVAL);
 		break;
 
