@@ -837,6 +837,12 @@ ana_seq(Sequence *s)
 			}
 			for (h = e->sub; h; h = h->nxt)
 				ana_seq(h->this);
+			for (h = e->esc; h; h = h->nxt)
+			{	g = huntstart(h->this->frst);
+				To = g->seqno;
+				FSM_EDGE(From, To, ZE);
+				ana_seq(h->this);
+			}
 		} else if (e->n->ntyp == ATOMIC
 			||  e->n->ntyp == D_STEP
 			||  e->n->ntyp == NON_ATOMIC)
@@ -848,6 +854,12 @@ ana_seq(Sequence *s)
 			FSM_EDGE(From, To, e);
 
 			ana_seq(t);
+			for (h = e->esc; h; h = h->nxt)
+			{	g = huntstart(h->this->frst);
+				To = g->seqno;
+				FSM_EDGE(From, To, ZE);
+				ana_seq(h->this);
+			}
 		} else 
 		{	if (e->n->ntyp == GOTO)
 			{	g = get_lab(e->n, 1);
