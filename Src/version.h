@@ -6,4 +6,4 @@
  * Tool documentation is available at http://spinroot.com
  */
 
-#define SpinVersion	"Spin Version 6.5.3 -- 3 November 2026"
+#define SpinVersion	"Spin Version 6.5.4 -- 19 December 2026"

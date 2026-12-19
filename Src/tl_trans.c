@@ -569,6 +569,7 @@ sdump(Node *n)
 {
 	switch (n->ntyp) {
 	case PREDICATE:	append_to_dumpbuf(n->sym->name);
+			append_to_dumpbuf(" "); /* aristotle #93 */
 			break;
 	case U_OPER:	append_to_dumpbuf("U");
 			goto common2;
