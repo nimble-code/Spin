@@ -939,7 +939,6 @@ Smaller changes:
 
 ==== Version 6.5.2 -- 9 June 2022 ====
 
-
 - undoing a change made in 6.4.9 (last line of the notes above)
   that causes anomalous behavior for a test case reported by
   topdeckwin on github. a short version of the test-case is:
@@ -952,3 +951,14 @@ Smaller changes:
   the explicit removal of the initialization value is now removed.
 - february 2024: minor update, full(q) now returns false for a
   rendez-vous channel (it used to return true)
+
+==== Version 6.5.3 -- 3 November 2026
+
+- minor bug fixes
+
+==== Version 6.5.4 -- 19 December 2026
+
+- Updates for some rare discrepancies found by Aristotle AI
+  and Pietro Monticone, with most fixes also generated and tested
+  by the Aristotle system
+  updates made in pangen[45].c tl_parse, and tl_trans.c
